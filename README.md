@@ -15,8 +15,8 @@ The resulting data mart (mrt_movies_performance_incl_kpis) immediately exposed a
 | Insight | Visualization |
 | --- | ---: |
 | The company is operating at an overall loss over the analysed 12 months, driven primarily by two major locations. | <a href="images/analysis_1.png"><img src="images/analysis_1.png" alt="overall_profitability" width="300"/></a> |
-| Unprofitable movies were screened for up to 18 months, while profitable movies were rotated out again after only a few months. | <a href="images/analysis_2.png"><img src="images/analysis_2.png" alt="genre_profitability" width="300"/></a> |
-| Specific movie genres turned out to be highly unprofitable, accounting for a large share of total losses. | <a href="images/analysis_3.png"><img src="images/analysis_3.png" alt="movie_profitability_screentime" width="300"/></a> |
+| Specific movie genres turned out to be highly unprofitable, accounting for a large share of total losses. | <a href="images/analysis_2.png"><img src="images/analysis_2.png" alt="genre_profitability" width="300"/></a> |
+| Unprofitable movies were screened for up to 18 months, while profitable movies were rotated out again after only a few months. | <a href="images/analysis_3.png"><img src="images/analysis_3.png" alt="movie_profitability_screentime" width="300"/></a> |
 
 **Recommendation:** focus on profitable genres, find out why money-losing films keep getting screened, and extend the run of profitable titles to capture more of the demand while it's there.
 
@@ -38,7 +38,7 @@ The pipeline goes beyond writing queries. It builds resilient, well-governed dat
 
 * **Data Modeling**: A Medallion Data Model (Raw/Staging/Integration/Consumer) with 10+ dbt models keeps complexity manageable and data lineage clear. The lineage diagram is in the technical description below.
 
-* **Data Quality & Testing**: Tested early and often with built-in dbt tests, custom tests, and packages like dbt-utils and dbt-expectations. Uniqueness and not-null checks run at the source and mart levels. Custom tests such as not_negative cover the financial metrics (tickets_sold, revenue, costs).
+* **Data Quality & Testing**: Tested early and often with built-in dbt tests, custom tests, and tests from the dbt-utils package. Uniqueness and not-null checks run at the source and mart levels. Custom tests such as not_negative cover the financial metrics (tickets_sold, revenue, costs).
 
 * **Code DRYness & Reusability**: Jinja and dbt macros, essentially Python functions for SQL, cut down repetitive code and kept the logic manageable.
 
@@ -62,7 +62,7 @@ I worked cloud native this time instead of running dbt Core locally. That let me
     * connection to Snowflake
     * setting up two environments for dev and prod
     * integration with GitHub for version control
-    * added test packages (dbt-utils, dbt-expectations)
+    * added packages dbt-utils (tests) and dbt-date (date dimension)
 
 ### Exploring the data
 
@@ -85,7 +85,7 @@ Snowflake can connect directly to cloud storage providers and read source files 
 * Normalize and standardise column and table names
 * Use COPY INTO scripts to upload selected columns into tables
 
-[code.sql](models/ingestation/load_raw_data.sql)
+[snowflake_setup_ingestion.sql](models/ingestion/snowflake_setup_ingestion.sql)
 
 **Tests** applied:
 * not_null
@@ -110,10 +110,10 @@ Applied **transformations and cleaning**:
     * added a feature that identifies which cinema the sales data comes from
 * `stg_sales_cinema_03`:
     * data is already monthly. The model still aggregates, so the pipeline holds if cinema three delivers daily data in the future
-* `stg_movies`:
+* `stg_movie_catalog`:
     * applied trim and initcap or upper to string columns for data quality
     * imputed missing values in string columns with 'unknown'
-    * found missing values in movies_lenght and left them as NULL (not imputed)
+    * found missing values in movie_length_min and left them as NULL (not imputed)
 * `stg_invoices`:
     * eliminated redundant invoice information
     * also applied trim and initcap for string columns
@@ -124,8 +124,8 @@ Applied **transformations and cleaning**:
 
 #### ETL pipeline: integration
 
-* `int_movie_rental_costs`: Unioned all sales data from different movie theatres into one table.
-* `int_movie_sales`: Joined invoice data with qualitative movie information from stg_movies.
+* `int_movie_sales`: Unioned all sales data from different movie theatres into one table.
+* `int_movie_rental_costs`: Joined invoice data with qualitative movie information from stg_movie_catalog.
 
 **Tests** applied: none, because this layer doesn't change the data.
 
