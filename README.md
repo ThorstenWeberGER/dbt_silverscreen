@@ -1,6 +1,6 @@
-# Analytics Engineering: ETL Pipeline with dbt, GitHub and Snowflake
+![Silverscreen: a tested dbt and Snowflake pipeline that finds out why the movie theatre company is losing money, from five CSV files through staging, integration and mart layers. The right side shows the real Tableau chart of profit margin overall and by cinema, where only cinema 3 was profitable in FY24-25](docs/hero-banner.png)
 
-![silverscreen_logo](images/silverscreen_logo_medium.png)
+# Analytics Engineering: ETL Pipeline with dbt, GitHub and Snowflake
 
 > **For Recruiters:** An end-to-end dbt and Snowflake ETL pipeline on a medallion architecture, with automated testing. It feeds a Tableau dashboard that surfaced a real business problem hiding in messy raw data.
 
