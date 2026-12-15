@@ -1,42 +1,14 @@
-# Analytics Engineering: ETL - Pipeline with dbt, GitHub and Snowflake
+# Analytics Engineering: ETL Pipeline with dbt, GitHub and Snowflake
 
 ![silverscreen_logo](images/silverscreen_logo_medium.png)
 
-> **For Recruiters:** An end-to-end dbt and Snowflake ETL pipeline, built on a medallion architecture with automated testing, feeding a Tableau dashboard that surfaced a real business problem hiding in messy raw data.
+> **For Recruiters:** An end-to-end dbt and Snowflake ETL pipeline on a medallion architecture, with automated testing. It feeds a Tableau dashboard that surfaced a real business problem hiding in messy raw data.
 
-## Project Purpose
+Over the 12 months analysed, the movie theatre company operated at an overall loss, driven mainly by two major locations. This curriculum project set out to answer one business question: why is our movie theatre company losing money?
 
-This curriculum project was a deep dive into building a robust, **production-ready Analytics Engineering pipeline**. It wasn't just about moving data-it was about transforming a complex, messy dataset into a single source of truth to answer a critical business question: Why is our movie theatre company losing money?
+I designed, built and tested a full, production-ready ETL pipeline with dbt (data build tool) and Snowflake. It turns a complex, messy dataset into a single source of truth. It delivers KPIs that assess the financial performance of movies across all locations, and a Tableau dashboard shows the results.
 
-Using **data built tool (dbt) and Snowflake**, I designed, built, and tested a full ETL pipeline, delivering critical KPIs to assess the financial performance of movies across all locations. The key insights were finally visualized in a **Tableau dashboard**.
-
-## Core Technologies & Stack
-
-This project covers the modern data stack end to end:
-
-* **Data Warehouse**: Snowflake, running as a cloud-native environment with schema management and COPY INTO ingestion.
-* **Transformation & Orchestration**: dbt (data built tool), for model definition, testing, documentation, and orchestration.
-* **Version Control**: Git and GitHub.
-* **Visualization**: Tableau, for the final business performance dashboards.
-* **Code Languages**: SQL, Jinja, and YAML.
-
-## Key Analytics Engineering Accomplishments
-
-Beyond writing queries, this project builds resilient and well-governed data assets:
-
-* **Data Modeling**: A Medallion Data Model (Raw/Staging/Integration/Consumer) with 10+ dbt models to manage complexity and keep data lineage clear.
-
-    ![Show the model lineage.](images/models_lineage.png)
-
-* **Data Quality & Testing**: Tested early and often with a mix of built-in dbt tests, custom self-made tests, and packages like dbt-utils and dbt-expectations, including uniqueness and not-null checks at the source and mart levels, plus custom tests such as not_negative for financial metrics (tickets_sold, revenue, costs).
-
-* **Code DRYness & Reusability**: Jinja and dbt macros, essentially Python functions for SQL, cut down repetitive code and kept the logic manageable.
-
-* **Cloud Ingestion**: Simulated a real-world scenario using Snowflake's COPY INTO feature to ingest raw data from managed cloud storage, standardizing schemas and column names along the way.
-
-* **Documentation & Governance**: dbt generates structured, readable project documentation and data lineage automatically as part of development, not as an afterthought.
-
-## Business Impact & Actionable Insights
+## Business impact and insights
 
 The resulting data mart (mrt_movies_performance_incl_kpis) immediately exposed a real business problem:
 
@@ -46,109 +18,135 @@ The resulting data mart (mrt_movies_performance_incl_kpis) immediately exposed a
 | Unprofitable movies were screened for up to 18 months, while profitable movies were rotated out again after only a few months. | <a href="images/analysis_2.png"><img src="images/analysis_2.png" alt="genre_profitability" width="300"/></a> |
 | Specific movie genres turned out to be highly unprofitable, accounting for a large share of total losses. | <a href="images/analysis_3.png"><img src="images/analysis_3.png" alt="movie_profitability_screentime" width="300"/></a> |
 
-**Recommendation**: focus on profitable genres, dig into why money-losing films keep getting screened, and extend the run of profitable titles to capture more of the demand while it's there.
+**Recommendation:** focus on profitable genres, find out why money-losing films keep getting screened, and extend the run of profitable titles to capture more of the demand while it's there.
 
-Link to [Tableau Dashboard](https://public.tableau.com/app/profile/thorsten.weber/viz/movie_performance_FY24-25)
+See the [Tableau Dashboard](https://public.tableau.com/app/profile/thorsten.weber/viz/movie_performance_FY24-25).
 
+## Core technologies and stack
 
-## Comprehensive Technical Project Description
+The project covers the modern data stack end to end:
 
-The following passages are for the technically interested readers. You will find information about the data tools involved, steps and methods for data cleaning and transformation and testing of the models.
+* **Data Warehouse**: Snowflake, running as a cloud-native environment with schema management and COPY INTO ingestion.
+* **Transformation & Orchestration**: dbt (data build tool), for model definition, testing, documentation, and orchestration.
+* **Version Control**: Git and GitHub.
+* **Visualization**: Tableau, for the final business performance dashboards.
+* **Code Languages**: SQL, Jinja, and YAML.
 
-### Setup/ Tooling
+## Key analytics engineering accomplishments
 
-This is not spectactular but technical setup is of course required
+The pipeline goes beyond writing queries. It builds resilient, well-governed data assets:
+
+* **Data Modeling**: A Medallion Data Model (Raw/Staging/Integration/Consumer) with 10+ dbt models keeps complexity manageable and data lineage clear. The lineage diagram is in the technical description below.
+
+* **Data Quality & Testing**: Tested early and often with built-in dbt tests, custom tests, and packages like dbt-utils and dbt-expectations. Uniqueness and not-null checks run at the source and mart levels. Custom tests such as not_negative cover the financial metrics (tickets_sold, revenue, costs).
+
+* **Code DRYness & Reusability**: Jinja and dbt macros, essentially Python functions for SQL, cut down repetitive code and kept the logic manageable.
+
+* **Cloud Ingestion**: Simulated a real-world scenario using Snowflake's COPY INTO feature to ingest raw data from managed cloud storage, standardizing schemas and column names along the way.
+
+* **Documentation & Governance**: dbt generates structured, readable project documentation and data lineage automatically as part of development.
+
+## Technical project description
+
+This part is for technical readers. It covers the data tools, the steps and methods for cleaning and transforming the data, and the tests on each model.
+
+### Setup and tooling
+
+I worked cloud native this time instead of running dbt Core locally. That let me use the data analysis features built into Snowflake for the exploratory data analysis (EDA). The setup:
+
 * Created new Snowflake environment
-    * database and different schemas for development and production 
+    * database and different schemas for development and production
     * data storage for staging of raw data
     * data type for import of the csv files
 * Created new dbt account in dbt cloud
     * connection to Snowflake
     * setting up two environments for dev and prod
-    * integration with Github for version control
+    * integration with GitHub for version control
     * added test packages (dbt-utils, dbt-expectations)
-
-This time I decided to work cloud native instead of dbt core local. I want to make use of the great data analysis features which are built in Snowflake for the EDA part of this project.
 
 ### Exploring the data
 
-Within the initial exploratory data analysis (EDA) first anomalies showed already. Overall following anomalies exist. Many of them could be healed by different methods.
+The first EDA already showed these anomalies:
 
 * missing values in various qualitative but also in numeric fields
-* records for which no matching data can be found in others tables
+* records with no matching data in other tables
 * fully and partly duplicated data in invoices
-* significantly high costs which cannot be compensated by revenue and create high losses
+* costs so high that revenue can't cover them, which creates high losses
 
-The methods for healing nearly of all them are described later in the paragraphs regarding the models and transformation and cleaning applied. Note: high costs cannot be healed. The reason needs to be investigated further.
+The model sections below describe how I fixed nearly all of them. No cleaning step can fix the high costs. Their cause needs further investigation.
 
-### ETL-Pipeline: Ingestion in Snowflake
+### ETL pipeline: ingestion in Snowflake
 
-**The phase covers** a great feature of snowflake to directly connect to cloud storage providers and read in source files in various formats like csv or parquet. As this is the typical real-life scenario and we were given 5 CSV files I chose to simulate the cloud storage ingestion process, created a snowflake managed cloud storage and uploaded the csv files.
+Snowflake can connect directly to cloud storage providers and read source files in formats like CSV or Parquet. That is the typical real-life scenario. We were given 5 CSV files, so I simulated the cloud storage ingestion: I created Snowflake-managed cloud storage and uploaded the CSV files to it.
 
 **Steps**:
-* Identify columns required 
+* Identify the columns required
 * DDL scripts to create schema `raw` as well as five `tables`
-* Normalize and standardise column names and table names
+* Normalize and standardise column and table names
 * Use COPY INTO scripts to upload selected columns into tables
 
 [code.sql](models/ingestation/load_raw_data.sql)
 
-**Tests** applied: 
+**Tests** applied:
 * not_null
 * custom not_negative for tickets_sold, revenue and costs data
-* custom test for accessing if date columns hold recent values
+* custom test that checks whether date columns hold recent values
 * unique test for movie_ids in movies source
 * check for primary keys and foreign keys consistency across sources
 
 ### Transformation process using dbt
 
-Use this lineage as a reference to better understand how the detailed models work together.
+This lineage shows how the models work together. Use it as a reference for the sections below.
 
 ![Show the model lineage.](images/models_lineage.png)
 
-#### ETL-Pipeline: Staging 
+#### ETL pipeline: staging
 
-The phase covers basic data type conversions and cleaning By convention there are no big transformations in this step. 
+Staging covers basic data type conversions and cleaning. By convention, this step has no big transformations.
 
 Applied **transformations and cleaning**:
 * `stg_sales_cinema_01 and stg_sales_cinema_02`:
-    * aggregate data on a monthly granularity
-    * added feature to identify from which cinema the sales data comes from
+    * aggregated data to monthly granularity
+    * added a feature that identifies which cinema the sales data comes from
 * `stg_sales_cinema_03`:
-    * data is already on monthly granularity. To safeguard the pipline still aggregation is applied if cinema three delivers data on daily level in the future
+    * data is already monthly. The model still aggregates, so the pipeline holds if cinema three delivers daily data in the future
 * `stg_movies`:
-    * trim and initcap or upper for string columns for data quality
-    * imputation of missing values with 'unknown' for string columns
-    * identified missing values in movies_lenght not imputed, remains NULL in that case
+    * applied trim and initcap or upper to string columns for data quality
+    * imputed missing values in string columns with 'unknown'
+    * found missing values in movies_lenght and left them as NULL (not imputed)
 * `stg_invoices`:
     * eliminated redundant invoice information
     * also applied trim and initcap for string columns
-    * applied date_trunc(MONTH, ..) for invoice_date columns to prepare for monthly aggregation
+    * applied date_trunc(MONTH, ..) to invoice_date columns to prepare for monthly aggregation
     * extracted numeric values out of string columns (i.e. movie_budget and cinema_id)
 
-**Tests** applied: Mainly not_null, a custom not_negative test and a custom test for accessing if date columns hold recent values. Additionally applied accepted_values for checken on correct cinema_ids.
+**Tests** applied: mainly not_null, a custom not_negative test, and a custom test that checks whether date columns hold recent values. An accepted_values test checks for correct cinema_ids.
 
-#### ETL-Pipeline: Integration
+#### ETL pipeline: integration
 
 * `int_movie_rental_costs`: Unioned all sales data from different movie theatres into one table.
-* `int_movie_sales`: Joined invoice data with qualitative movie information from stg_movies
+* `int_movie_sales`: Joined invoice data with qualitative movie information from stg_movies.
 
-**Tests** applied: No tests applied due to data is not changed.
+**Tests** applied: none, because this layer doesn't change the data.
 
-#### ETL-Pipeline: Consumer
+#### ETL pipeline: consumer
 
-Two models exist for the reason that both differ in granularity. One model has time-series data. The other model aggregates data on movie and cinema presenting KPIs to assess and compare the movies performance like avg_tickets_sold, total_profit and more.
+The consumer layer has two models because they differ in granularity. One holds time-series data. The other aggregates by movie and cinema. It presents KPIs to assess and compare movie performance, such as avg_tickets_sold and total_profit.
 
 * `mrt_movies_performance`: time-series data on monthly level
     * used full outer join for models int_movie_rental_costs with int_movie_sales
-    * imputed missing values in int_movie_rental_costs with information from previous month information
-    * added features screening_months_count and screening_duration_in_months required in later models
+    * imputed missing values in int_movie_rental_costs with the previous month's information
+    * added features screening_months_count and screening_duration_in_months, which later models need
 * `mrt_movies_performance_incl_kpis`: aggregated on movie and cinema
-    * added features *first_month_on_screen*, calculated *total_brutto_profit* (i.e. revenue - rental_costs before infrastructure and personal)
-    * added additional kpis for better movie performance comparison:
+    * added the feature *first_month_on_screen* and calculated *total_brutto_profit* (i.e. revenue minus rental_costs, before infrastructure and personnel)
+    * added KPIs to compare movie performance:
         * tickets_sold_per_month
         * movie_rental_costs_per_month
         * avg_brutto_profit
-        * brutto_profit_percent (which is kind or a ROI)
+        * brutto_profit_percent (a kind of ROI)
 
-**Tests** applied: Mainly not_null, not_negative or accepted_values on all fields to safeguard data quality at mart level.
+**Tests** applied: mainly not_null, not_negative or accepted_values on all fields, to safeguard data quality at mart level.
+
+## License
+
+MIT License, copyright (c) 2025 Thorsten Weber. See [LICENSE](LICENSE).
